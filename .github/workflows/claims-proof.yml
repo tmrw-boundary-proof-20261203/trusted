@@ -9,7 +9,5 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - name: Observe hostname only
-        uses: tmrw-boundary-proof-20261203/trusted/proof/worker-boundary-claims/diagnostic@fa0ea9bbf6f1d78f9dd28002e6d4862a56ff0681
       - name: Observe claims after the environment gate
-        uses: tmrw-boundary-proof-20261203/trusted/proof/worker-boundary-claims/action@be85a38063fa625f96e55d8cd6c752c56d2b742d
+        uses: tmrw-boundary-proof-20261203/trusted/proof/worker-boundary-claims/action@423860bf77d25e2001c854147c5d16823fda1b16
