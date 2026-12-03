@@ -1,0 +1,15 @@
+{
+  "workflow_path": "tmrw-boundary-proof-20261203/trusted/.github/workflows/claims-proof.yml",
+  "callers": [
+    {
+      "repository": "tmrw-boundary-proof-20261203/caller-one",
+      "repository_id": "1481661444",
+      "repository_owner": "tmrw-boundary-proof-20261203",
+      "repository_owner_id": "364256690",
+      "ref": "refs/heads/feature/boundary-proof",
+      "environment": "proof",
+      "aud": "synthetic-worker-boundary-proof"
+    }
+  ],
+  "oidc_host": "run-actions-3-azure-eastus.actions.githubusercontent.com"
+}

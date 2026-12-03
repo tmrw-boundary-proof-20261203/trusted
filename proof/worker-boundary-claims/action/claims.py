@@ -127,7 +127,11 @@ def validate_publication(root):
             or row['repository'].split('/')[0] != row['repository_owner']
             or any(not re.fullmatch(r'[0-9]{1,20}', row[k]) or row[k] in ('0', '12345', '12346', '67890')
                    for k in ('repository_id', 'repository_owner_id'))
-            or row['ref'] != 'refs/heads/main' or row['environment'] != 'proof'
+            or not re.fullmatch(r'refs/heads/[A-Za-z0-9_][A-Za-z0-9_./-]{0,149}', row['ref'])
+            or '..' in row['ref'] or row['ref'].endswith('.')
+            or any(not part or part.startswith('.') or part.endswith('.lock')
+                   for part in row['ref'][len('refs/heads/'):].split('/'))
+            or row['environment'] != 'proof'
             or row['aud'] != 'synthetic-worker-boundary-proof'
             or 'example' in row['repository'].lower()):
         raise ProofError('Synthetic caller policy is incomplete')

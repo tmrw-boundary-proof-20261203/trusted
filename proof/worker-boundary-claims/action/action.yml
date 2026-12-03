@@ -1,0 +1,7 @@
+name: Synthetic claims proof
+description: Report a narrow allowlist of matching OIDC claims
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: python3 "$GITHUB_ACTION_PATH/claims.py"
