@@ -25,7 +25,7 @@ LIMIT = 65536
 
 
 def runtime_host(url):
-    if not isinstance(url, str) or any(ord(char) < 33 or ord(char) == 127 for char in url):
+    if not isinstance(url, str) or any(not 33 <= ord(char) <= 126 for char in url):
         raise ProofError('Invalid GitHub runtime endpoint')
     parts = urllib.parse.urlsplit(url)
     host = parts.hostname
@@ -33,6 +33,8 @@ def runtime_host(url):
             or len(host) > 253
             or not re.fullmatch(r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*\.actions\.githubusercontent\.com', host)):
         raise ProofError('Invalid GitHub runtime endpoint')
+    if any(key.lower() == 'audience' for key, _ in urllib.parse.parse_qsl(parts.query, keep_blank_values=True)):
+        raise ProofError('Unexpected audience in OIDC request endpoint')
     return host
 
 
@@ -50,7 +52,7 @@ def request_token(url, bearer, audience, allowed_host):
         request_url = urllib.parse.urlunsplit((parts.scheme, parts.netloc, parts.path,
                                                 urllib.parse.urlencode(query), ''))
         request = urllib.request.Request(request_url, headers={'Authorization': 'Bearer ' + bearer})
-        with urllib.request.build_opener(NoRedirect()).open(request, timeout=20) as response:
+        with urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect()).open(request, timeout=20) as response:
             body = response.read(LIMIT + 1)
         if len(body) > LIMIT:
             raise ProofError('OIDC response exceeds its size limit')
@@ -139,9 +141,6 @@ def validate_publication(root):
     match = re.fullmatch(r'(' + identity + r')/\.github/workflows/claims-proof\.yml', path)
     if not match or 'example' in path.lower():
         raise ProofError('Trusted workflow path is incomplete')
-    host = policy['oidc_host']
-    if not re.fullmatch(r'[a-z0-9-]+(?:\.[a-z0-9-]+)*\.actions\.githubusercontent\.com', host):
-        raise ProofError('OIDC hostname has not been observed')
     expected_paths = (match.group(1) + '/proof/worker-boundary-claims/action', path)
     for text, expected_path in zip((workflow, caller), expected_paths, strict=True):
         refs = re.findall(r'^\s*uses:\s*(\S+)\s*$', text, re.MULTILINE)
@@ -167,8 +166,9 @@ def main():
             audiences = {item['aud'] for item in expected}
             if len(expected) != 1 or len(audiences) != 1:
                 raise ProofError('Trusted configuration has an invalid audience')
-            token = request_token(os.environ['ACTIONS_ID_TOKEN_REQUEST_URL'],
-                                  os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN'], audiences.pop(), policy['oidc_host'])
+            url = os.environ['ACTIONS_ID_TOKEN_REQUEST_URL']
+            host = runtime_host(url)
+            token = request_token(url, os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN'], audiences.pop(), host)
             compare_claims(token, expected, policy['workflow_path'])
         elif len(sys.argv) == 4 and sys.argv[1] == '--verify-report':
             with open(sys.argv[2], encoding='utf-8') as report_file:

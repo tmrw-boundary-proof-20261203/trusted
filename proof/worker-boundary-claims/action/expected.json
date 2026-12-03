@@ -10,6 +10,5 @@
       "environment": "proof",
       "aud": "synthetic-worker-boundary-proof"
     }
-  ],
-  "oidc_host": "run-actions-3-azure-eastus.actions.githubusercontent.com"
+  ]
 }
