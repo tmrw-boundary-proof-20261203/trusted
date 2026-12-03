@@ -1,0 +1,12 @@
+name: Observe GitHub OIDC runtime host
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - name: Observe hostname only
+        uses: tmrw-boundary-proof-20261203/trusted/proof/worker-boundary-claims/diagnostic@fa0ea9bbf6f1d78f9dd28002e6d4862a56ff0681
