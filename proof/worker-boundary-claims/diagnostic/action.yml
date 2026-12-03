@@ -1,0 +1,7 @@
+name: Observe GitHub OIDC runtime host
+description: Report only the hostname without requesting a token
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: python3 "$GITHUB_ACTION_PATH/../action/claims.py" --runtime-host
